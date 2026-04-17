@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>AETERNUM UMU: COMPACT PIXEL WORLD</title>
+    <style>
+        :root {
+            --bg: #030303; --umu: #8a151b; --grass: #1a301a; --path: #332b24;
+            --text: #c0c0c0; --money: #00ff88; --accent: #ff0044; --skin: #ffdbac;
+        }
+        * { box-sizing: border-box; image-rendering: pixelated; }
+        body { background: var(--bg); color: var(--text); font-family: 'Courier New', monospace; margin: 0; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+
+        #game-container {
+            position: relative; width: 1000px; height: 500px;
+            background: #111; margin: 5px auto;
+            border: 4px solid #333; overflow: hidden;
+            box-shadow: 0 0 30px #000;
+        }
+
+        /* MUNDO COMPACTO */
+        #world { 
+            position: absolute; width: 1200px; height: 1200px; 
+            background-color: var(--grass);
+            background-image: 
+                radial-gradient(circle, #244224 1px, transparent 1px),
+                linear-gradient(90deg, transparent 400px, var(--path) 400px, var(--path) 460px, transparent 460px),
+                linear-gradient(0deg, transparent 400px, var(--path) 400px, var(--path) 460px, transparent 460px);
+            background-size: 30px 30px, 100% 100%, 100% 100%;
+        }
+
+        /* FLECHAS DE GUÍA */
+        .guide-arrow {
+            position: absolute; width: 0; height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-bottom: 20px solid var(--money);
+            z-index: 500; pointer-events: none;
+            filter: drop-shadow(0 0 5px #000);
+        }
+
+        /* PERSONAJES HD */
+        .char-hd { position: absolute; width: 36px; height: 50px; z-index: 100; transition: transform 0.1s; }
+        .head { width: 24px; height: 22px; background: var(--skin); margin: 0 auto; border: 3px solid #000; position: relative; }
+        .hair { width: 100%; height: 8px; background: #3d2b1f; position: absolute; top: -2px; }
+        .eye-p { width: 4px; height: 4px; background: #000; position: absolute; top: 10px; }
+        .eye-p.l { left: 4px; } .eye-p.r { right: 4px; }
+        .body-hd { width: 30px; height: 22px; background: #333; margin: -2px auto 0; border: 3px solid #000; position: relative; }
+        .leg { width: 8px; height: 10px; background: #1a1a1a; position: absolute; bottom: -8px; border: 2px solid #000; }
+        .leg.l { left: 6px; } .leg.r { right: 16px; }
+
+        /* EDIFICIOS CON EMOJIS */
+        .building { 
+            position: absolute; border: 4px solid #000; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: white; font-weight: bold; font-size: 11px; text-align: center;
+            box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+        }
+        .icon-retro { font-size: 40px; margin-bottom: 5px; }
+
+        .campus { background: #5d4037; width: 180px; height: 120px; left: 150px; top: 150px; }
+        .house { background: #455a64; width: 150px; height: 110px; left: 900px; top: 900px; }
+        .club { background: #283593; width: 150px; height: 130px; left: 150px; top: 900px; }
+        .casino { background: #1b5e20; width: 160px; height: 100px; left: 900px; top: 150px; }
+        .park { background: #2e7d32; width: 200px; height: 140px; left: 500px; top: 520px; border-radius: 30px; }
+
+        /* UI */
+        #ui-layer { display: grid; grid-template-columns: 280px 1fr 280px; gap: 10px; padding: 15px; background: #000; border-top: 4px solid var(--umu); }
+        .bar-out { width: 100%; height: 12px; background: #111; border: 2px solid #333; margin: 4px 0; }
+        .bar-in { height: 100%; transition: 0.5s; }
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        button { background: #111; color: #fff; border: 2px solid #444; padding: 10px; cursor: pointer; font-family: inherit; font-size: 0.7em; text-transform: uppercase; }
+        button:hover { border-color: var(--money); }
+        #event-log { background: #080808; border: 2px solid #222; padding: 10px; height: 85px; overflow-y: auto; color: #00ff00; font-size: 0.85em; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="world">
+        <div class="building campus"><span class="icon-retro">📖</span>UMU PSICOLOGÍA</div>
+        <div class="building house"><span class="icon-retro">🏠</span>CASA</div>
+        <div class="building club"><span class="icon-retro">🍷</span>NIGHT CLUB</div>
+        <div class="building casino"><span class="icon-retro">🎰</span>CASINO</div>
+        <div class="building park"><span class="icon-retro">🌳</span>PARQUE</div>
+        
+        <div id="npc-javi" class="char-hd" style="left: 230px; top: 280px;">
+            <div class="head" style="background:#4fc3f7"><div class="hair" style="background:#000"></div><div class="eye-p l"></div><div class="eye-p r"></div></div>
+            <div class="body-hd" style="background:#333"></div><div class="leg l"></div><div class="leg r"></div>
+        </div>
+
+        <div id="npc-raquel" class="char-hd" style="left: 210px; top: 1040px;">
+            <div class="head" style="background:#ff80ab"><div class="hair" style="background:#512da8"></div><div class="eye-p l"></div><div class="eye-p r"></div></div>
+            <div class="body-hd" style="background:#222"></div><div class="leg l"></div><div class="leg r"></div>
+        </div>
+
+        <div id="player" class="char-hd">
+            <div class="head">
+                <div class="hair"></div><div class="eye-p l"></div><div class="eye-p r"></div>
+            </div>
+            <div class="body-hd"></div>
+            <div class="leg l"></div><div class="leg r"></div>
+        </div>
+    </div>
+    <div id="arrows-container"></div>
+</div>
+
+<div id="ui-layer">
+    <div class="stat-panel">
+        <div>SALUD: <span id="v-hp">100</span>%</div>
+        <div class="bar-out"><div id="b-hp" class="bar-in" style="background:var(--money)"></div></div>
+        <div>ESTRÉS: <span id="v-mp">100</span>%</div>
+        <div class="bar-out"><div id="b-mp" class="bar-in" style="background:#3498db"></div></div>
+        <div style="color:var(--money); font-size: 1.2em; margin-top:10px;">CASH: $<span id="v-cash">200</span></div>
+    </div>
+
+    <div>
+        <div id="event-log">Usa WASD para moverte. Sigue las flechas verdes.</div>
+        <div id="actions" class="action-grid" style="margin-top:5px;"></div>
+    </div>
+
+    <div class="stat-panel" style="font-size:0.8em; line-height:1.5;">
+        <b>EDAD:</b> <span id="v-age">18</span><br>
+        <b>ENERGÍA:</b> <span id="v-energy">8</span>/8<br>
+        <b>LUGAR:</b> <span id="v-loc">Calle</span>
+    </div>
+</div>
+
+<script>
+    let p = {
+        x: 950, y: 950, age: 18, totalSem: 1, hp: 100, mp: 100, cash: 200, 
+        energy: 8, studyProgress: 0, partner: null, loc: "Calle", 
+        smoking: false, firstSmoke: true
+    };
+
+    const world = document.getElementById('world');
+    const player = document.getElementById('player');
+    const actionsDiv = document.getElementById('actions');
+
+    const destinations = [
+        { name: "UMU", x: 240, y: 210 },
+        { name: "CASA", x: 975, y: 955 },
+        { name: "CLUB", x: 225, y: 965 },
+        { name: "CASINO", x: 980, y: 200 },
+        { name: "PARQUE", x: 600, y: 590 }
+    ];
+
+    const keys = {};
+    window.addEventListener('keydown', e => keys[e.code] = true);
+    window.addEventListener('keyup', e => keys[e.code] = false);
+
+    function update() {
+        let speed = 6;
+        let moving = false;
+
+        if (keys['KeyW']) { p.y -= speed; moving = true; }
+        if (keys['KeyS']) { p.y += speed; moving = true; }
+        if (keys['KeyA']) { p.x -= speed; moving = true; }
+        if (keys['KeyD']) { p.x += speed; moving = true; }
+
+        if (moving) {
+            p.x = Math.max(0, Math.min(1160, p.x));
+            p.y = Math.max(0, Math.min(1160, p.y));
+            player.style.left = p.x + 'px';
+            player.style.top = p.y + 'px';
+            world.style.transform = `translate(${500 - p.x}px, ${250 - p.y}px)`;
+            checkProximity();
+        }
+        updateArrows();
+        requestAnimationFrame(update);
+    }
+
+    function updateArrows() {
+        const container = document.getElementById('arrows-container');
+        container.innerHTML = "";
+        destinations.forEach(dest => {
+            let dx = dest.x - p.x;
+            let dy = dest.y - p.y;
+            let distance = Math.sqrt(dx*dx + dy*dy);
+            
+            if (distance > 250) {
+                const arrow = document.createElement('div');
+                arrow.className = 'guide-arrow';
+                let angle = Math.atan2(dy, dx);
+                let edgeX = 500 + Math.cos(angle) * 220;
+                let edgeY = 250 + Math.sin(angle) * 180;
+                arrow.style.left = edgeX + 'px';
+                arrow.style.top = edgeY + 'px';
+                arrow.style.transform = `translate(-50%, -50%) rotate(${angle + Math.PI/2}px)`;
+                // Nota: El rotate corregido abajo
+                arrow.style.transform = `translate(-50%, -50%) rotate(${angle * 180 / Math.PI + 90}deg)`;
+                container.appendChild(arrow);
+            }
+        });
+    }
+
+    function checkProximity() {
+        let near = "Calle";
+        if (inBox(p.x, p.y, 150, 150, 180, 120)) near = "Campus";
+        if (inBox(p.x, p.y, 900, 900, 150, 110)) near = "Casa";
+        if (inBox(p.x, p.y, 150, 900, 150, 130)) near = "Club";
+        if (inBox(p.x, p.y, 900, 150, 160, 100)) near = "Casino";
+        if (inBox(p.x, p.y, 500, 520, 200, 140)) near = "Parque";
+
+        if (p.loc !== near) {
+            p.loc = near;
+            renderActions();
+        }
+    }
+
+    function inBox(px, py, x, y, w, h) { return px > x - 20 && px < x + w + 20 && py > y - 20 && py < y + h + 20; }
+
+    function renderActions() {
+        actionsDiv.innerHTML = "";
+        if (p.firstSmoke) {
+            if (p.loc === "Campus") addBtn("ACEPTAR CIGARRO JAVI", () => { p.smoking = true; p.firstSmoke = false; writeLog("Javi: 'Ese es mi chico'."); renderActions(); });
+            else writeLog("Ve a UMU Psicología para ver a Javi.");
+            return;
+        }
+
+        if (p.loc === "Casa") {
+            addBtn("DORMIR (Sig. Semestre)", () => passSemester());
+            if (p.energy > 0) addBtn("PC: FORTNITE (MP+)", () => doAction("Ganas partida.", 0, 30));
+        }
+
+        if (p.energy > 0) {
+            if (p.loc === "Campus") {
+                addBtn("ESTUDIAR (+25%)", () => doAction("Codos hincados.", 0, -25, 0, 25));
+                if (p.age >= 20 && !p.partner) addBtn("CONOCER ELENA", () => { p.partner = "Elena"; writeLog("Elena es tu novia."); });
+            }
+            if (p.loc === "Club") {
+                addBtn("BEBER (-$60)", () => doAction("Te relajas.", -5, 40, -60));
+                addBtn("RAQUEL: COMPRAR", () => { p.ad += 30; doAction("Vicio fuerte.", -15, 100, -120); });
+            }
+            if (p.loc === "Parque") addBtn("ANTIGUO PROFESOR", () => doAction("Sabiduría.", 0, 40));
+            if (p.loc === "Casino") addBtn("RULETA ($100)", () => { if (Math.random() > 0.6) p.cash += 400; else p.cash -= 100; p.energy--; writeLog("Suerte echada."); updateUI(); });
+            
+            addBtn(p.smoking ? "FUMAR (-$)" : "RECAER", () => { p.smoking = true; doAction("Humo...", -4, 30, -10); });
+        }
+    }
+
+    function doAction(msg, hp=0, mp=0, cash=0, study=0) {
+        p.hp = Math.max(0, Math.min(100, p.hp + hp));
+        p.mp = Math.max(0, Math.min(100, p.mp + mp));
+        p.cash += cash;
+        p.studyProgress += study;
+        p.energy--;
+        writeLog(msg);
+        updateUI(); renderActions();
+    }
+
+    function passSemester() {
+        let report = "Sig. Semestre. ";
+        if (p.studyProgress >= 100) { p.cash += 400; report += "Beca cobrada. "; }
+        p.studyProgress = 0; p.energy = 8; p.totalSem++;
+        if (p.totalSem % 2 == 0) p.age++;
+        p.cash -= 150; 
+        writeLog(report + "Facturas pagadas.");
+        updateUI(); renderActions();
+    }
+
+    function updateUI() {
+        document.getElementById('v-hp').innerText = Math.round(p.hp);
+        document.getElementById('v-mp').innerText = Math.round(p.mp);
+        document.getElementById('v-cash').innerText = p.cash;
+        document.getElementById('v-age').innerText = p.age;
+        document.getElementById('v-energy').innerText = p.energy;
+        document.getElementById('v-loc').innerText = p.loc;
+        document.getElementById('b-hp').style.width = p.hp + "%";
+        document.getElementById('b-mp').style.width = p.mp + "%";
+        if (p.hp <= 0) document.body.innerHTML = "<h1 style='color:red; text-align:center; margin-top:20%'>FALLECISTE</h1>";
+    }
+
+    function addBtn(txt, fn) { const b = document.createElement('button'); b.innerText = txt; b.onclick = fn; actionsDiv.appendChild(b); }
+    function writeLog(txt) { const log = document.getElementById('event-log'); log.innerHTML = ">> " + txt + "<br>" + log.innerHTML; }
+    function closeTutorial() { document.getElementById('tutorial-screen').style.display = 'none'; updateUI(); renderActions(); }
+
+    gameLoop(); update();
+</script>
+</body>
+</html>
